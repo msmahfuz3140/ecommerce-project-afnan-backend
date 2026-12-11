@@ -6,9 +6,16 @@ export interface IDeliverySettings {
   outsideDhaka: number;
 }
 
+export interface IPixelSettings {
+  pixelId: string;
+  enabled: boolean;
+  updatedAt?: Date | string;
+}
+
 export interface ISetting extends Document {
   key: string;
   deliverySettings: IDeliverySettings;
+  pixelSettings: IPixelSettings;
   updatedAt: Date;
 }
 
@@ -24,6 +31,11 @@ const SettingSchema = new Schema<ISetting>(
       dhaka: { type: Number, default: 70 },
       nearDhaka: { type: Number, default: 100 },
       outsideDhaka: { type: Number, default: 130 },
+    },
+    pixelSettings: {
+      pixelId: { type: String, default: "1689586256235575", trim: true },
+      enabled: { type: Boolean, default: true },
+      updatedAt: { type: Date, default: Date.now },
     },
   },
   {

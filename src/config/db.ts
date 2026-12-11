@@ -100,6 +100,12 @@ export const connectDB = async (): Promise<boolean> => {
             // Settings & Admin
             db.collection("settings").createIndex({ key: 1 }),
             db.collection("admins").createIndex({ email: 1 }),
+
+            // Meta Pixel analytics
+            db.collection("pixelevents").createIndex({ eventId: 1 }, { unique: true }),
+            db.collection("pixelevents").createIndex({ createdAt: -1 }),
+            db.collection("pixelevents").createIndex({ eventName: 1, createdAt: -1 }),
+            db.collection("pixelevents").createIndex({ visitorId: 1, createdAt: -1 }),
           ]);
         }
       } catch (e) {
