@@ -14,6 +14,11 @@ const generateOrderId = (): string => {
 export const createOrder = async (req: Request, res: Response): Promise<void> => {
   try {
     const { customerName, phone, address, city = "Dhaka", note = "", items } = req.body;
+    const deliveryType = ["dhaka", "near_dhaka", "outside_dhaka", "fast_delivery"].includes(
+      String(req.body.deliveryType || "")
+    )
+      ? String(req.body.deliveryType)
+      : "dhaka";
 
     if (!customerName || !phone || !address) {
       res.status(400).json({ success: false, message: "Customer name, phone number, and address are required" });
@@ -83,6 +88,8 @@ export const createOrder = async (req: Request, res: Response): Promise<void> =>
 
     if (req.body.deliveryCharge !== undefined && Number(req.body.deliveryCharge) >= 0) {
       deliveryCharge = Number(req.body.deliveryCharge);
+    } else if (deliveryType === "fast_delivery" || lowerCity.includes("fast delivery")) {
+      deliveryCharge = 140;
     } else if (lowerCity.includes("near") || lowerCity.includes("আশেপাশে") || lowerCity.includes("sub") || lowerCity.includes("savar") || lowerCity.includes("gazipur")) {
       deliveryCharge = 100;
     } else if (lowerCity.includes("outside") || lowerCity.includes("বাইরে")) {
@@ -102,6 +109,7 @@ export const createOrder = async (req: Request, res: Response): Promise<void> =>
       address: address.trim(),
       city: city.trim(),
       note: note.trim(),
+      deliveryType,
       items: verifiedItems,
       subtotal: calculatedSubtotal,
       deliveryCharge,

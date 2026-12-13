@@ -27,6 +27,7 @@ export interface OrderRecord {
   address: string;
   city: string;
   note?: string;
+  deliveryType?: string;
   items: Array<{
     product?: string;
     name: string;

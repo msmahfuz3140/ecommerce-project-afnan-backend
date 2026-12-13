@@ -84,7 +84,7 @@ const sanitizeProduct = (prod: any, isAdmin: boolean) => {
 };
 
 // Helper function to generate unique slug, safe for Bengali and English characters
-const createSlug = (name: string): string => {
+export const createSlug = (name: string): string => {
   const clean = name
     .toLowerCase()
     .trim()

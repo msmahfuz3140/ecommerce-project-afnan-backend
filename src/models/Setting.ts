@@ -4,6 +4,7 @@ export interface IDeliverySettings {
   dhaka: number;
   nearDhaka: number;
   outsideDhaka: number;
+  fastDelivery: number;
 }
 
 export interface IPixelSettings {
@@ -31,6 +32,8 @@ const SettingSchema = new Schema<ISetting>(
       dhaka: { type: Number, default: 70 },
       nearDhaka: { type: Number, default: 100 },
       outsideDhaka: { type: Number, default: 130 },
+      // Inside Dhaka express delivery (4 hours) with our own courier.
+      fastDelivery: { type: Number, default: 140 },
     },
     pixelSettings: {
       pixelId: { type: String, default: "1689586256235575", trim: true },

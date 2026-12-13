@@ -10,6 +10,15 @@ let memoryDeliverySettings = {
   dhaka: 70,
   nearDhaka: 100,
   outsideDhaka: 130,
+  fastDelivery: 140,
+};
+
+// Parse a delivery charge, preserving an explicit 0 and falling back for invalid values.
+const toDeliveryCharge = (value: unknown, fallback: number): number => {
+  if (value === undefined || value === null || value === "") return fallback;
+  const parsed = Number(value);
+  if (!Number.isFinite(parsed)) return fallback;
+  return Math.max(0, parsed);
 };
 
 // In-memory fallback for Meta Pixel configuration (used when MongoDB is offline)
@@ -66,9 +75,10 @@ export const getDeliverySettings = async (req: Request, res: Response): Promise<
         res.json({
           success: true,
           deliverySettings: {
-            dhaka: Number(setting.deliverySettings.dhaka) || 70,
-            nearDhaka: Number(setting.deliverySettings.nearDhaka) || 100,
-            outsideDhaka: Number(setting.deliverySettings.outsideDhaka) || 130,
+            dhaka: toDeliveryCharge(setting.deliverySettings.dhaka, 70),
+            nearDhaka: toDeliveryCharge(setting.deliverySettings.nearDhaka, 100),
+            outsideDhaka: toDeliveryCharge(setting.deliverySettings.outsideDhaka, 130),
+            fastDelivery: toDeliveryCharge(setting.deliverySettings.fastDelivery, 140),
           },
         });
         return;
@@ -91,16 +101,18 @@ export const getDeliverySettings = async (req: Request, res: Response): Promise<
 // PUT /api/settings/delivery (Admin Only)
 export const updateDeliverySettings = async (req: Request, res: Response): Promise<void> => {
   try {
-    const { dhaka, nearDhaka, outsideDhaka } = req.body;
+    const { dhaka, nearDhaka, outsideDhaka, fastDelivery } = req.body;
 
-    const parsedDhaka = Math.max(0, Number(dhaka) || 0);
-    const parsedNearDhaka = Math.max(0, Number(nearDhaka) || 0);
-    const parsedOutsideDhaka = Math.max(0, Number(outsideDhaka) || 0);
+    const parsedDhaka = toDeliveryCharge(dhaka, 70);
+    const parsedNearDhaka = toDeliveryCharge(nearDhaka, 100);
+    const parsedOutsideDhaka = toDeliveryCharge(outsideDhaka, 130);
+    const parsedFastDelivery = toDeliveryCharge(fastDelivery, 140);
 
     memoryDeliverySettings = {
       dhaka: parsedDhaka,
       nearDhaka: parsedNearDhaka,
       outsideDhaka: parsedOutsideDhaka,
+      fastDelivery: parsedFastDelivery,
     };
 
     await ensureDB();
@@ -119,7 +131,12 @@ export const updateDeliverySettings = async (req: Request, res: Response): Promi
       res.json({
         success: true,
         message: "ডেলিভারি চার্জ সফলভাবে আপডেট করা হয়েছে",
-        deliverySettings: updated.deliverySettings,
+        deliverySettings: {
+          dhaka: toDeliveryCharge(updated.deliverySettings?.dhaka, memoryDeliverySettings.dhaka),
+          nearDhaka: toDeliveryCharge(updated.deliverySettings?.nearDhaka, memoryDeliverySettings.nearDhaka),
+          outsideDhaka: toDeliveryCharge(updated.deliverySettings?.outsideDhaka, memoryDeliverySettings.outsideDhaka),
+          fastDelivery: toDeliveryCharge(updated.deliverySettings?.fastDelivery, memoryDeliverySettings.fastDelivery),
+        },
       });
       return;
     }

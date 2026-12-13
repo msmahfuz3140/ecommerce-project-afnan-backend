@@ -20,6 +20,7 @@ export interface IOrder extends Document {
   address: string;
   city: string;
   note?: string;
+  deliveryType?: "dhaka" | "near_dhaka" | "outside_dhaka" | "fast_delivery";
   items: IOrderItem[];
   subtotal: number;
   deliveryCharge: number;
@@ -111,6 +112,11 @@ const OrderSchema = new Schema<IOrder>(
     note: {
       type: String,
       default: "",
+    },
+    deliveryType: {
+      type: String,
+      enum: ["dhaka", "near_dhaka", "outside_dhaka", "fast_delivery"],
+      default: "dhaka",
     },
     items: {
       type: [OrderItemSchema],
