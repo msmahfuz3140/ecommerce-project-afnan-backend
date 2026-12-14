@@ -174,9 +174,22 @@ export const getProducts = async (req: Request, res: Response): Promise<void> =>
       const pageSize = Math.max(1, Number(limit));
       const skip = (pageNumber - 1) * pageSize;
 
+      // Public list payloads stay small. description/specifications/galleryImages
+      // are only rendered by the product detail page and the admin editor, and
+      // both load a single product. Dropping them here shrinks the JSON (and the
+      // server-rendered HTML built from it, which is the main Fast Origin
+      // Transfer cost) without changing anything the lists display.
+      const listQuery = Product.find(filter)
+        .sort(sortOption)
+        .skip(skip)
+        .limit(pageSize);
+      if (!isAdmin) {
+        listQuery.select("-description -specifications -galleryImages");
+      }
+
       // Use lean() for 10x faster hydration and lower memory footprint
       const [products, total] = await Promise.all([
-        Product.find(filter).sort(sortOption).skip(skip).limit(pageSize).lean(),
+        listQuery.lean(),
         Product.countDocuments(filter),
       ]);
 

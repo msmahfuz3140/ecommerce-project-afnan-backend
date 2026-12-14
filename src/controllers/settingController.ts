@@ -59,6 +59,8 @@ export const resolvePixelSettings = async (): Promise<Required<IPixelSettings>> 
 
 // GET /api/settings/delivery (Public)
 export const getDeliverySettings = async (req: Request, res: Response): Promise<void> => {
+  // Public, non-personal, changes only when an admin saves new charges.
+  res.set("Cache-Control", "public, max-age=0, s-maxage=60, stale-while-revalidate=300");
   try {
     await ensureDB();
 

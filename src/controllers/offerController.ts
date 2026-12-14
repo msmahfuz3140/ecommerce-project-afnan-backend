@@ -6,14 +6,16 @@ import { uploadStringToCloudinary } from "../config/cloudinary";
 
 // GET /api/offers/active (Public)
 export const getActiveOffers = async (req: Request, res: Response): Promise<void> => {
+  // Banners and the notice ticker are public and change only on admin edits.
+  res.set("Cache-Control", "public, max-age=0, s-maxage=60, stale-while-revalidate=300");
   try {
     await ensureDB();
 
     if (isDBConnected()) {
-      const [banners, notices] = await Promise.all([
-        Offer.find({ active: true, isNoticeTicker: false }).sort({ createdAt: -1 }).lean(),
-        Offer.find({ active: true, isNoticeTicker: true }).sort({ createdAt: -1 }).lean(),
-      ]);
+      // One query instead of two: the same active documents, split in memory.
+      const offers = await Offer.find({ active: true }).sort({ createdAt: -1 }).lean();
+      const banners = offers.filter((o: any) => !o.isNoticeTicker);
+      const notices = offers.filter((o: any) => o.isNoticeTicker);
 
       if (banners.length > 0 || notices.length > 0) {
         res.json({ success: true, banners, notices });
