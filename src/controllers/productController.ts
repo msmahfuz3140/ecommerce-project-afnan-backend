@@ -112,6 +112,16 @@ export const getProducts = async (req: Request, res: Response): Promise<void> =>
     const { category, search, isOffer, isFeatured, sort, page = 1, limit = 100 } = req.query;
     const isAdmin = isAdminRequest(req);
 
+    // Public catalogue reads are anonymous and identical for every visitor, so
+    // let Vercel's shared cache hold them briefly. Admin reads (which include
+    // cost prices) must never be cached anywhere.
+    if (isAdmin) {
+      res.set("Cache-Control", "private, no-store, no-cache, must-revalidate, proxy-revalidate");
+    } else {
+      res.set("Vary", "Authorization");
+      res.set("Cache-Control", "public, max-age=0, s-maxage=30, stale-while-revalidate=120");
+    }
+
     // If public request, check fast cache
     const cacheKey = `${category || "all"}_${search || ""}_${isOffer || ""}_${isFeatured || ""}_${sort || "default"}_${page}_${limit}_${isAdmin}`;
     const cached = productCache.get(cacheKey);
@@ -248,6 +258,13 @@ export const getProductByIdOrSlug = async (req: Request, res: Response): Promise
   try {
     const identifier = String(req.params.identifier);
     const isAdmin = isAdminRequest(req);
+
+    if (isAdmin) {
+      res.set("Cache-Control", "private, no-store, no-cache, must-revalidate, proxy-revalidate");
+    } else {
+      res.set("Vary", "Authorization");
+      res.set("Cache-Control", "public, max-age=0, s-maxage=30, stale-while-revalidate=120");
+    }
 
     await ensureDB();
 
